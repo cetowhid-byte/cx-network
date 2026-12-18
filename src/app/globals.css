@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Color system (spec §1.2) ───────────────────────────── */
+  --color-deep: #05070e;
+  --color-surface: #0a0f1c;
+  --color-elevated: #111827;
+  --color-hairline: #1e2638;
+  --color-ink: #f0f4f8;
+  --color-ink-2: #94a3b8;
+  --color-ink-3: #64748b;
+  /* Logo azure (sampled from CX Network logo: #004090→#00B0F0 family) */
+  --color-accent: #00a6ff;
+  --color-accent-dim: #0077cc;
+  --color-accent-bright: #6fd0ff;
+  --color-ok: #34d399;
+  --color-bad: #f87171;
+
+  /* ── Typography (spec §1.3) ─────────────────────────────── */
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* ── Motion tokens (spec §4) ────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 800ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: var(--color-deep);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-deep);
+}
+
+/* Global mechanical grain (spec §1.5) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Visible keyboard focus everywhere (spec §4 a11y) */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Hide scrollbars on horizontally-scrollable strips */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mono utility (eyebrows, labels, metadata — spec §1.3) */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radial glow behind CTA bands (spec §1.2 exception) */
+.glow-radial {
+  background: radial-gradient(
+    circle,
+    rgba(0, 166, 255, 0.14),
+    transparent 70%
+  );
+}
+
+/* ── Logo treatments ──────────────────────────────────────── */
+
+/* Breathing glow behind the metallic logo */
+@keyframes logo-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 16px rgba(0, 166, 255, 0.3))
+      drop-shadow(0 0 48px rgba(0, 166, 255, 0.12));
+  }
+  50% {
+    filter: drop-shadow(0 0 30px rgba(0, 166, 255, 0.55))
+      drop-shadow(0 0 72px rgba(0, 166, 255, 0.22));
+  }
+}
+.logo-glow {
+  animation: logo-glow 5s ease-in-out infinite;
+}
+
+/* Periodic light sweep across the full wordmark */
+@keyframes logo-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-14deg);
+  }
+  55%,
+  100% {
+    transform: translateX(230%) skewX(-14deg);
+  }
+}
+.logo-sweep::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(140, 215, 255, 0.32),
+    transparent
+  );
+  animation: logo-sweep 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+/* Metallic shine traveling through nav wordmark text */
+@keyframes text-shine {
+  0% {
+    background-position: 220% 0;
+  }
+  100% {
+    background-position: -220% 0;
+  }
+}
+.shine-text {
+  background: linear-gradient(
+    100deg,
+    #e8f2ff 42%,
+    #8fd6ff 50%,
+    #ffffff 54%,
+    #e8f2ff 62%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 6s linear infinite;
+}
+
+/* Status ticker blink (spec §1.1) */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.blink {
+  animation: blink 1.6s steps(2, start) infinite;
+}
+
+/* Ambient breathing for hero glow (M3) */
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.16;
+  }
+}
+.breathe {
+  animation: breathe 6s ease-in-out infinite;
+}
+
+/* ── Scroll-story treatments ──────────────────────────────── */
+
+/* Flowing dashes along node-flow diagram paths */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.dash-flow {
+  animation: dash-flow 1.1s linear infinite;
+}
+
+/* One-shot stroke draw for the containment shield outline */
+@keyframes dash-draw {
+  from {
+    stroke-dashoffset: 640;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.dash-draw {
+  stroke-dasharray: 640;
+  animation: dash-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Staggered line reveal when a story step mounts */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  opacity: 0;
+  animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .blink,
+  .breathe,
+  .logo-glow,
+  .logo-sweep::after,
+  .shine-text,
+  .dash-flow,
+  .dash-draw,
+  .fade-up {
+    animation: none;
+  }
+  .shine-text {
+    color: #e8f2ff;
+    -webkit-text-fill-color: #e8f2ff;
+  }
+  .dash-draw,
+  .fade-up {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
